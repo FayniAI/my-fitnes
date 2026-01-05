@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Finance App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <div class="user-info">
+                <p class="greeting">Привет, <span id="username">...</span> 👋</p>
+                <!-- СЕЛЕКТОР ПЕРИОДА -->
+                <div class="period-selector">
+                    <button class="arrow-btn" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                    <span id="current-period">Загрузка...</span>
+                    <button class="arrow-btn" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="header-icon" onclick="openGameMenu()">
+                    <i class="fa-solid fa-gamepad"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- БАЛАНС ПЕРЕНЕС СЮДА -->
+        <div class="balance-section">
+            <p>Баланс за период</p>
+            <h1 id="total-balance">0 ₽</h1>
+        </div>
+
+        <section class="card chart-card">
+            <h3>Структура</h3>
+            <div class="chart-container"><canvas id="expensesChart"></canvas></div>
+        </section>
+
+        <section class="stats-row">
+            <div class="card stat-box">
+                <div class="icon-box danger"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                <p>Макс. трата</p><h4 id="max-expense">-</h4>
+            </div>
+            <div class="card stat-box">
+                <div class="icon-box success"><i class="fa-solid fa-piggy-bank"></i></div>
+                <p>Экономия</p><h4 id="min-expense">-</h4>
+            </div>
+        </section>
+
+        <section class="card advice-card">
+            <div class="advice-header"><i class="fa-solid fa-lightbulb"></i><span>Совет</span></div>
+            <p id="advice-text">...</p>
+        </section>
+
+        <section class="transactions">
+            <div class="section-header">
+                <h3>История</h3>
+                <button class="btn-text" onclick="openHistoryModal()">Все</button>
+            </div>
+            <ul id="transaction-list"></ul>
+        </section>
+        
+        <!-- КНОПКА СБРОСА -->
+        <button class="btn-reset" onclick="resetData()">
+            <i class="fa-solid fa-trash"></i> Сбросить данные
+        </button>
+
+        <button class="fab" onclick="toggleAddModal()"><i class="fa-solid fa-plus"></i></button>
+    </div>
+
+    <!-- TOAST (УВЕДОМЛЕНИЕ С ОТМЕНОЙ) -->
+    <div id="restoreToast" class="toast">
+        <div class="toast-content">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Данные удалены</span>
+        </div>
+        <button class="undo-btn" onclick="restoreData()">ВЕРНУТЬ</button>
+    </div>
+
+    <!-- Модалки (Добавление, История, Игры - те же, код сокращен для удобства) -->
+    <!-- Вставь сюда тот же код модалок (addModal, historyModal, gameMenuModal, gamePlayModal) что был раньше -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <h3>Новая запись</h3>
+            <div class="type-toggle-container">
+                <button class="toggle-btn active" onclick="setTransactionType('expense')" id="btn-expense">Расход</button>
+                <button class="toggle-btn" onclick="setTransactionType('income')" id="btn-income">Доход</button>
+            </div>
+            <input type="text" id="input-title" placeholder="Название">
+            <input type="number" id="input-amount" placeholder="Сумма">
+            <select id="input-category"></select>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="toggleAddModal()">Отмена</button>
+                <button class="btn-primary" onclick="addTransaction()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="historyModal" class="modal full-screen-modal">
+        <div class="modal-content full-screen-content">
+            <div class="modal-header">
+                <h3>История</h3>
+                <button class="close-btn" onclick="closeHistoryModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="scrollable-list"><ul id="full-transaction-list"></ul></div>
+        </div>
+    </div>
+    
+    <!-- Код модалок Игр (Game Menu и Game Play) оставь как в прошлом ответе, он не менялся -->
+     <div id="gameMenuModal" class="modal">
+        <div class="modal-content">
+            <h3>Arcade Zone <i class="fa-solid fa-ghost" style="color:var(--lime)"></i></h3>
+            <div class="game-list">
+                <div class="game-card" onclick="startGame(1)">
+                    <div class="game-icon"><i class="fa-solid fa-wallet"></i></div>
+                    <div class="game-info"><h4>Catch Profit</h4><p>Рекорд: <span id="score-1">0</span></p></div>
+                </div>
+                <div class="game-card" onclick="startGame(2)">
+                    <div class="game-icon"><i class="fa-solid fa-cubes-stacked"></i></div>
+                    <div class="game-info"><h4>Cyber Tower</h4><p>Рекорд: <span id="score-2">0</span></p></div>
+                </div>
+                <div class="game-card" onclick="startGame(3)">
+                    <div class="game-icon"><i class="fa-solid fa-chart-line"></i></div>
+                    <div class="game-info"><h4>Market Run</h4><p>Рекорд: <span id="score-3">0</span></p></div>
+                </div>
+            </div>
+            <button class="btn-secondary" onclick="closeGameMenu()">Закрыть</button>
+        </div>
+    </div>
+
+    <div id="gamePlayModal" class="game-wrapper">
+        <div class="game-hud">
+            <div class="score-pill"><i class="fa-solid fa-star"></i> <span id="game-score">0</span></div>
+            <button class="pause-btn" onclick="stopGame()"><i class="fa-solid fa-pause"></i></button>
+        </div>
+        <canvas id="gameCanvas"></canvas>
+        <div id="gameOverScreen" class="game-over-overlay">
+            <div class="game-over-card">
+                <i class="fa-solid fa-skull-crossbones result-icon"></i>
+                <h2>GAME OVER</h2>
+                <div class="result-box"><p>Счет</p><h1 id="final-score">0</h1></div>
+                <div class="result-actions">
+                    <button class="btn-primary" onclick="restartGame()">Заново</button>
+                    <button class="btn-secondary" onclick="stopGame()">Меню</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
